@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Bug - Fii</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+        .feature-category {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        .feature-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .feature-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        .feature-item.selected {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+        .menu-dropdown {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .dropdown-content.show {
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4">
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 w-80">
+            <h3 class="text-xl font-bold mb-4 text-center">Admin Login</h3>
+            <input type="text" id="adminUsername" placeholder="Username" class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:border-blue-500">
+            <input type="password" id="adminPassword" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-500">
+            <button onclick="loginAdmin()" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition">
+                Login
+            </button>
+            <button onclick="closeAdminLogin()" class="w-full bg-gray-500 text-white p-3 rounded-lg hover:bg-gray-600 transition mt-2">
+                Batal
+            </button>
+        </div>
+    </div>
+
+    <!-- Menu Dropdown -->
+    <div class="menu-dropdown">
+        <button onclick="toggleDropdown()" class="bg-white bg-opacity-20 text-white p-3 rounded-full hover:bg-opacity-30 transition">
+            <i class="fas fa-ellipsis-v"></i>
+        </button>
+        <div id="dropdownMenu" class="dropdown-content">
+            <button onclick="showAdminLogin()" class="w-full text-left px-4 py-3 hover:bg-gray-100 transition flex items-center space-x-2">
+                <i class="fas fa-user-shield text-blue-500"></i>
+                <span>Admin Login</span>
+            </button>
+            <button onclick="viewReports()" class="w-full text-left px-4 py-3 hover:bg-gray-100 transition flex items-center space-x-2">
+                <i class="fas fa-list text-green-500"></i>
+                <span>Lihat Laporan</span>
+            </button>
+            <button onclick="location.href='index.html'" class="w-full text-left px-4 py-3 hover:bg-gray-100 transition flex items-center space-x-2">
+                <i class="fas fa-home text-purple-500"></i>
+                <span>Kembali ke Home</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <button onclick="location.href='index.html'" class="btn-primary flex items-center space-x-2 mx-auto mb-4">
+                <i class="fas fa-arrow-left"></i>
+                <span>Kembali ke Home</span>
+            </button>
+            <h1 class="text-4xl font-bold text-white mb-2">Laporan Bug</h1>
+            <p class="text-white opacity-90">Laporkan error atau masalah yang kamu temukan</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Form Laporan -->
+            <div class="glass-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-4">Form Laporan</h2>
+                
+                <!-- Nama User -->
+                <div class="mb-4">
+                    <label class="text-white block mb-2">Nama Kamu</label>
+                    <input type="text" id="userName" placeholder="Masukkan nama kamu" class="input-field w-full">
+                </div>
+
+                <!-- Pilih Fitur -->
+                <div class="mb-4">
+                    <label class="text-white block mb-2">Pilih Fitur yang Error</label>
+                    <div class="max-h-96 overflow-y-auto pr-2">
+                        <!-- AI Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🤖 AI MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'elaina (no prefix)')">elaina (no prefix)</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'Alya')">Alya</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'aigojo')">aigojo</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'aigarden')">aigarden</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'bot')">bot</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'ai')">ai</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'aiwa')">aiwa</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'aiimg')">aiimg</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'menugpt')">menugpt</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'diffusionanime')">diffusionanime</div>
+                        </div>
+
+                        <!-- Game Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🎮 GAME MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'asahotak')">asahotak</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'family')">family</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tebakbendera')">tebakbendera</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tebakgambar')">tebakgambar</div>
+                        </div>
+
+                        <!-- Download Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">📥 DOWNLOAD MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'tiktok')">tiktok</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'ttplay')">ttplay</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'igdl')">igdl</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'igplay')">igplay</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fbdl')">fbdl</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fbplay')">fbplay</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'spotifydl')">spotifydl</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'ytmp3')">ytmp3</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'ytmp4')">ytmp4</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'play')">play</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'splay')">splay</div>
+                        </div>
+
+                        <!-- Anime Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🎌 ANIME MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'anime')">anime</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'animepic')">animepic</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'hentai')">hentai</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'neko')">neko</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'loli')">loli</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'waifu')">waifu</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'nsfw')">nsfw</div>
+                        </div>
+
+                        <!-- Tools Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🛠️ TOOLS MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'ytsearch')">ytsearch</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'spotify')">spotify</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'searchtt')">searchtt</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'gempa')">gempa</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'kurs')">kurs</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'crypto')">crypto</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'sholat')">sholat</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'info')">info</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'wallpaper')">wallpaper</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'facts')">facts</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'pin')">pin</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'gimage')">gimage</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'styletext')">styletext</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'ping')">ping</div>
+                        </div>
+
+                        <!-- AI To Image Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🎨 AI TO IMAGE MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'hytamkan')">hytamkan</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'putihkan')">putihkan</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'toanime')">toanime</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tohitam')">tohitam</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'figure')">figure</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'topiggy')">topiggy</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tonerd')">tonerd</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tokarbon')">tokarbon</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tobotak')">tobotak</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'ttvid')">ttvid</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'buatkan')">buatkan</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tts')">tts</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tts2')">tts2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'superhd')">superhd</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'remini')">remini</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'reminiv2')">reminiv2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'hd')">hd</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'hdin')">hdin</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tonailong')">tonailong</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'photomerbabu')">photomerbabu</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'styleootd')">styleootd</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'liftphoto')">liftphoto</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'photografity')">photografity</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'removebg')">removebg</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'togam')">togam</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tovn')">tovn</div>
+                        </div>
+                         <!-- Owner Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">👑 OWNER MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'gpton')">gpton</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'gptoff')">gptoff</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'sibuk')">sibuk</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'aktif')">aktif</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'on')">on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'of')">of</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'berhenti')">berhenti</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'jalan')">jalan</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantispam on/off')">setantispam on/off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'antispaminfo')">antispaminfo</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'resetspam @user')">resetspam @user</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'resetadmin')">resetadmin</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'groupowner')">groupowner</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'groupowner open')">groupowner open</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'groupowner close')">groupowner close</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fc')">fc</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'delayinvis')">delayinvis</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'delayip')">delayip</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'cool')">cool</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'cool2')">cool2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'cool3')">cool3</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'coolall')">coolall</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'vampir')">vampir</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'bugp')">bugp</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'laufi')">laufi</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'owner')">owner</div>
+                        </div>
+
+                        <!-- Bug Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🐛 BUG MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'xmenu')">xmenu</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'virus')">virus</div>
+                        </div>
+
+                        <!-- Fun Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">😄 FUN MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'cekhodam')">cekhodam</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'beban')">beban</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'iqc')">iqc</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'rvo')">rvo</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'rvovid')">rvovid</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'gombal')">gombal</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'sound')">sound</div>
+                        </div>
+
+                        <!-- Fake Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🎭 FAKE MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'fakeigpost')">fakeigpost</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fakektpv2')">fakektpv2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fakektp')">fakektp</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fakecall')">fakecall</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'fakestory')">fakestory</div>
+                        </div>
+
+                        <!-- Stalk Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🕵️ STALK MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'stalkgen')">stalkgen</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'stalkig')">stalkig</div>
+                        </div>
+
+                        <!-- Anonymous Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">👤 ANONYMOUS MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'menfes')">menfes</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'confes')">confes</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'balasmenfes')">balasmenfes</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tolakmenfes')">tolakmenfes</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'stopmenfes')">stopmenfes</div>
+                        </div>
+
+                        <!-- Group Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">👥 GROUP MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantispam on/off')">setantispam on/off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'antispaminfo')">antispaminfo</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'resetspam @user')">resetspam @user</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'resetadmin')">resetadmin</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setautosholat on')">setautosholat on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setautosholat off')">setautosholat off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'statusautosholat')">statusautosholat</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'groupowner open')">groupowner open</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'groupowner close')">groupowner close</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'autoai on')">autoai on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'autoai off')">autoai off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setmute on')">setmute on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setmute off')">setmute off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantibadword on')">setantibadword on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantibadword off')">setantibadword off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantipromosi on')">setantipromosi on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantipromosi off')">setantipromosi off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantilinkall on')">setantilinkall on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantilinkall off')">setantilinkall off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantilinkgc on')">setantilinkgc on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantilinkgc off')">setantilinkgc off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantisticker on')">setantisticker on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantisticker off')">setantisticker off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantivideo on')">setantivideo on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantivideo off')">setantivideo off</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantigambar on')">setantigambar on</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'setantigambar off')">setantigambar off</div>
+                        </div>
+
+                        <!-- Sticker Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🖼️ STICKER MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 's (reply image)')">s (reply image)</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'smeme')">smeme</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'brat')">brat</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'brat2')">brat2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'brat3')">brat3</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'bratnime')">bratnime</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'bratvid')">bratvid</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'qc')">qc</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'qc2')">qc2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'qcfb')">qcfb</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'smoji')">smoji</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'qctweet')">qctweet</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'attp')">attp</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tahta')">tahta</div>
+                        </div>
+     <!-- Quotes Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">💬 QUOTES MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'quotes')">quotes</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'quotesv2')">quotesv2</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'quotesv3')">quotesv3</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'writetext')">writetext</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'qanime')">qanime</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'pakustadz')">pakustadz</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'pakustadz2')">pakustadz2</div>
+                        </div>
+
+                        <!-- Convert Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🔄 CONVERT MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'tourl')">tourl</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'tourlvid')">tourlvid</div>
+                        </div>
+
+                        <!-- Islami Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">🕌 ISLAMI MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'islami')">islami</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'sholat')">sholat</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'jadwalsholat')">jadwalsholat</div>
+                        </div>
+
+                        <!-- News Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">📰 NEWS MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'kompas')">kompas</div>
+                        </div>
+
+                        <!-- Finansial Menu -->
+                        <div class="feature-category">
+                            <h3 class="text-white font-bold mb-2">💰 FINANSIAL MENU</h3>
+                            <div class="feature-item" onclick="selectFeature(this, 'sahamlist')">sahamlist</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'saham')">saham</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'harga aapl')">harga aapl</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'catatan (no prefix)')">catatan (no prefix)</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'rekaphariini')">rekaphariini</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'rekapmingguini')">rekapmingguini</div>
+                            <div class="feature-item" onclick="selectFeature(this, 'totalpengeluaran')">totalpengeluaran</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pesan Error -->
+                <div class="mb-4">
+                    <label class="text-white block mb-2">Deskripsi Error</label>
+                    <textarea id="errorMessage" placeholder="Jelaskan detail error yang terjadi..." rows="4" class="input-field w-full resize-none"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <button onclick="submitReport()" class="btn-primary w-full flex items-center justify-center space-x-2">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Kirim Laporan</span>
+                </button>
+            </div>
+
+            <!-- Info -->
+            <div class="glass-card p-6">
+                <h2 class="text-2xl font-bold text-white mb-4">Info Laporan</h2>
+                <div class="space-y-4">
+                    <div class="bg-white bg-opacity-10 p-4 rounded-lg">
+                        <h3 class="text-white font-semibold mb-2">📋 Cara Melapor</h3>
+                        <ul class="text-white text-sm space-y-1">
+                            <li>• Isi nama kamu</li>
+                            <li>• Pilih fitur yang error</li>
+                            <li>• Jelaskan detail error</li>
+                            <li>• Kirim laporan</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white bg-opacity-10 p-4 rounded-lg">
+                        <h3 class="text-white font-semibold mb-2">⏱ Status Laporan</h3>
+                        <div class="text-white text-sm">
+                            <p>Laporan kamu akan diproses dalam 1-2 hari</p>
+                            <p class="mt-2">Admin akan membalas via chat atau email</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white bg-opacity-10 p-4 rounded-lg">
+                        <h3 class="text-white font-semibold mb-2">📞 Kontak Developer</h3>
+                        <div class="text-white text-sm space-y-1">
+                            <p>👨‍💻 Rafi Firmansyah</p>
+                            <p>📱 +62 878-8192-8428</p>
+                            <p>📸 @rfiifrmnsyh</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFeature = '';
+
+        // Dropdown Menu
+        function toggleDropdown() {
+            document.getElementById('dropdownMenu').classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('dropdownMenu');
+            const menuBtn = document.querySelector('.menu-dropdown button');
+            if (!menuBtn.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Select Feature
+        function selectFeature(element, feature) {
+            // Remove selection from all features
+            document.querySelectorAll('.feature-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // Add selection to clicked feature
+            element.classList.add('selected');
+            selectedFeature = feature;
+        }
+
+        // Admin Login Functions
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            document.getElementById('dropdownMenu').classList.remove('show');
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function loginAdmin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (username === 'Fiixyz1209' && password === 'Fixganteng12099') {
+                localStorage.setItem('adminLoggedIn', 'true');
+                window.location.href = 'admin-reports.html';
+            } else {
+                alert('Username atau password salah!');
+            }
+        }
+
+        function viewReports() {
+            showAdminLogin();
+        }
+
+        // Submit Report
+        function submitReport() {
+            const userName = document.getElementById('userName').value.trim();
+            const errorMessage = document.getElementById('errorMessage').value.trim();
+
+            if (!userName) {
+                alert('Mohon isi nama kamu terlebih dahulu!');
+                return;
+            }
+
+            if (!selectedFeature) {
+                alert('Mohon pilih fitur yang error!');
+                return;
+            }
+
+            if (!errorMessage) {
+                alert('Mohon jelaskan detail error yang terjadi!');
+                return;
+            }
+
+            // Get existing reports from localStorage
+            const existingReports = JSON.parse(localStorage.getItem('bugReports')) || [];
+            
+            // Create new report
+            const newReport = {
+                id: Date.now(),
+                userName: userName,
+                feature: selectedFeature,
+                message: errorMessage,
+                timestamp: new Date().toLocaleString('id-ID'),
+                status: 'pending'
+            };
+
+            // Add new report to array
+            existingReports.push(newReport);
+            
+            // Save back to localStorage
+            localStorage.setItem('bugReports', JSON.stringify(existingReports));
+
+            // Show success message
+            alert('✅ Laporan berhasil dikirim! Terima kasih atas kontribusinya.');
+
+            // Reset form
+            document.getElementById('userName').value = '';
+            document.getElementById('errorMessage').value = '';
+            document.querySelectorAll('.feature-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            selectedFeature = '';
+        }
+    </script>
+</body>
+</html>

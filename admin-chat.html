@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Chat - Fii</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+        .admin-message {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+            margin-left: auto;
+            max-width: 85%;
+            margin-bottom: 10px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+        .user-message {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+            border-radius: 18px 18px 18px 4px;
+            margin-right: auto;
+            max-width: 85%;
+            margin-bottom: 10px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        .chat-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+        .sender-badge {
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 101, 101, 0.6);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+        .message-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        /* Scrollbar Styling */
+        .message-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .message-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        .message-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            .stat-card {
+                padding: 15px;
+                margin-bottom: 10px;
+            }
+            .btn-primary, .btn-danger, .btn-success {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+            }
+            .input-field {
+                padding: 16px;
+                font-size: 1rem;
+            }
+            .message-container {
+                max-height: 300px;
+            }
+            .admin-message, .user-message {
+                max-width: 90%;
+                padding: 14px;
+                margin-bottom: 12px;
+            }
+        }
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .glass-card {
+                margin: 5px;
+                border-radius: 12px;
+            }
+            .stat-card {
+                padding: 12px 8px;
+            }
+            .stat-card h3 {
+                font-size: 0.8rem;
+            }
+            .stat-card p {
+                font-size: 1.2rem;
+            }
+        }
+        /* Animation for new messages */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .message-animation {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="glass-card p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+                <div class="flex items-center space-x-3">
+                    <button onclick="location.href='index.html'" class="btn-primary flex items-center space-x-2">
+                        <i class="fas fa-arrow-left"></i>
+                        <span class="hidden md:inline">Kembali</span>
+                    </button>
+                    <div class="text-white">
+                        <h1 class="text-2xl md:text-3xl font-bold">Admin Chat Panel</h1>
+                        <p class="text-sm opacity-90">Kelola pesan dari user - Fii Owner</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="refreshChats()" class="btn-success flex items-center space-x-2">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <div class="text-white text-right">
+                        <p class="text-sm" id="lastUpdate">Terakhir update: -</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="stat-card">
+                <h3 class="text-sm font-semibold mb-2">Total Pesan</h3>
+                <p id="totalMessages" class="text-3xl font-bold">0</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="text-sm font-semibold mb-2">Pesan User</h3>
+                <p id="userMessages" class="text-3xl font-bold">0</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="text-sm font-semibold mb-2">Pesan Admin</h3>
+                <p id="adminMessages" class="text-3xl font-bold">0</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Chat Messages -->
+            <div class="lg:col-span-2">
+                <div class="chat-container">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Pesan dari User</h3>
+                        <div class="flex space-x-2">
+                            <button onclick="clearAllChats()" class="btn-danger flex items-center space-x-2 text-sm">
+                                <i class="fas fa-trash"></i>
+                                <span class="hidden sm:inline">Hapus Semua</span>
+                            </button>
+                            <button onclick="exportChats()" class="btn-primary flex items-center space-x-2 text-sm">
+                                <i class="fas fa-download"></i>
+                                <span class="hidden sm:inline">Export</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="adminChatMessages" class="message-container space-y-3">
+                        <!-- Messages will appear here -->
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-comments text-4xl mb-3 opacity-50"></i>
+                            <p>Belum ada pesan dari user</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+                  <!-- Reply Section -->
+            <div class="glass-card p-6">
+                <h3 class="text-xl font-bold text-white mb-4">Balas Pesan</h3>
+                
+                <!-- Quick Replies -->
+                <div class="mb-4">
+                    <p class="text-white text-sm mb-2">Balasan Cepat:</p>
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        <button onclick="setQuickReply('Terima kasih sudah menghubungi! 😊')" class="bg-white bg-opacity-20 text-white py-2 px-3 rounded-lg text-sm hover:bg-opacity-30 transition">
+                            😊 Terima Kasih
+                        </button>
+                        <button onclick="setQuickReply('Pesan diterima, akan dibalas segera! ⏳')" class="bg-white bg-opacity-20 text-white py-2 px-3 rounded-lg text-sm hover:bg-opacity-30 transition">
+                            ⏳ Segera Dibalas
+                        </button>
+                        <button onclick="setQuickReply('Ada yang bisa saya bantu? 🤔')" class="bg-white bg-opacity-20 text-white py-2 px-3 rounded-lg text-sm hover:bg-opacity-30 transition">
+                            🤔 Bantuan?
+                        </button>
+                        <button onclick="setQuickReply('Makasih ya! ❤️')" class="bg-white bg-opacity-20 text-white py-2 px-3 rounded-lg text-sm hover:bg-opacity-30 transition">
+                            ❤️ Makasih
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reply Input -->
+                <div class="space-y-4">
+                    <textarea 
+                        id="adminReplyInput"
+                        placeholder="Ketik balasan untuk user..."
+                        rows="4"
+                        class="input-field w-full resize-none"></textarea>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="sendAdminReply()" class="btn-success flex items-center justify-center space-x-2">
+                            <i class="fas fa-reply"></i>
+                            <span>Kirim Balasan</span>
+                        </button>
+                        <button onclick="sendBroadcast()" class="btn-primary flex items-center justify-center space-x-2">
+                            <i class="fas fa-bullhorn"></i>
+                            <span>Broadcast</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- User Info -->
+                <div class="mt-6 p-4 bg-white bg-opacity-10 rounded-lg">
+                    <h4 class="text-white font-semibold mb-2">Info User</h4>
+                    <div class="text-white text-sm space-y-1">
+                        <p>🟢 Status: <span id="userStatus">Online</span></p>
+                        <p>👥 Total User: <span id="totalUsers">0</span></p>
+                        <p>💬 Pesan Baru: <span id="newMessages">0</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="glass-card p-6 mt-6">
+            <h3 class="text-xl font-bold text-white mb-4">Aktivitas Terbaru</h3>
+            <div id="activityLog" class="text-white text-sm space-y-2">
+                <div class="flex justify-between items-center py-2 border-b border-white border-opacity-20">
+                    <span>System dimulai</span>
+                    <span class="text-opacity-70" id="currentTime"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastUpdateTime = new Date();
+
+        // Update current time
+        function updateCurrentTime() {
+            document.getElementById('currentTime').textContent = new Date().toLocaleTimeString('id-ID');
+            document.getElementById('lastUpdate').textContent = 'Terakhir update: ' + new Date().toLocaleTimeString('id-ID');
+        }
+
+        // Quick reply function
+        function setQuickReply(message) {
+            document.getElementById('adminReplyInput').value = message;
+            document.getElementById('adminReplyInput').focus();
+        }
+
+        // Load all user chats
+        function loadUserChats() {
+            const chats = JSON.parse(localStorage.getItem('userChats') || '{}');
+            const adminChatMessages = document.getElementById('adminChatMessages');
+            
+            adminChatMessages.innerHTML = '';
+
+            if (Object.keys(chats).length === 0) {
+                adminChatMessages.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-comments text-4xl mb-3 opacity-50"></i>
+                        <p>Belum ada pesan dari user</p>
+                        <p class="text-sm mt-2">Pesan akan muncul di sini ketika user mengirim chat</p>
+                    </div>
+                `;
+                updateStats(0, 0, 0);
+                updateUserInfo(0, 0);
+                return;
+            }
+
+            let totalMessages = 0;
+            let userMessages = 0;
+            let adminMessages = 0;
+            let totalUsers = Object.keys(chats).length;
+            let newMessages = 0;
+
+            // Display all user messages
+            Object.keys(chats).forEach(userKey => {
+                const user = chats[userKey];
+                
+                user.messages.forEach((msg, index) => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = msg.sender === 'user' ? 'user-message message-animation' : 'admin-message message-animation';
+                    
+                    const time = new Date(msg.timestamp).toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    messageDiv.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-sm">${msg.message}</p>
+                                <div class="message-time">${time}</div>
+                            </div>
+                            <div class="sender-badge ${msg.sender === 'user' ? 'text-blue-600' : 'text-green-600'}">
+                                ${msg.sender === 'user' ? '👤 User' : '👑 Admin'}
+                            </div>
+                        </div>
+                    `;
+                    adminChatMessages.appendChild(messageDiv);
+
+                    // Count messages
+                    totalMessages++;
+                    if (msg.sender === 'user') userMessages++;
+                    if (msg.sender === 'owner') adminMessages++;
+                    
+                    // Check if message is new (within last 5 minutes)
+                    const messageTime = new Date(msg.timestamp);
+                    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+                    if (messageTime > fiveMinutesAgo && msg.sender === 'user') {
+                        newMessages++;
+                    }
+                });
+            });
+
+            updateStats(totalMessages, userMessages, adminMessages);
+            updateUserInfo(totalUsers, newMessages);
+            adminChatMessages.scrollTop = adminChatMessages.scrollHeight;
+            lastUpdateTime = new Date();
+            
+            // Add activity log
+            addActivityLog(`Memuat ${totalMessages} pesan dari ${totalUsers} user`);
+        }
+
+        function updateStats(total, user, admin) {
+            document.getElementById('totalMessages').textContent = total;
+            document.getElementById('userMessages').textContent = user;
+            document.getElementById('adminMessages').textContent = admin;
+        }
+
+        function updateUserInfo(users, newMsgs) {
+            document.getElementById('totalUsers').textContent = users;
+            document.getElementById('newMessages').textContent = newMsgs;
+            document.getElementById('userStatus').textContent = users > 0 ? 'Aktif' : 'Offline';
+        }
+
+        function addActivityLog(activity) {
+            const log = document.getElementById('activityLog');
+            const time = new Date().toLocaleTimeString('id-ID');
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'flex justify-between items-center py-2 border-b border-white border-opacity-20';
+            logEntry.innerHTML = `
+                <span>${activity}</span>
+                <span class="text-opacity-70">${time}</span>
+            `;
+            
+            log.insertBefore(logEntry, log.firstChild);
+            
+            // Keep only last 5 activities
+            if (log.children.length > 5) {
+                log.removeChild(log.lastChild);
+            }
+        }
+
+        function sendAdminReply() {
+            const message = document.getElementById('adminReplyInput').value.trim();
+            if (message === '') {
+                alert('Masukkan pesan terlebih dahulu!');
+                return;
+            }
+
+            const chats = JSON.parse(localStorage.getItem('userChats') || '{}');
+            
+            // Add admin reply to all users
+            Object.keys(chats).forEach(userKey => {
+                chats[userKey].messages.push({
+                    sender: 'owner',
+                    message: message,
+                    timestamp: new Date().toISOString()
+                });
+            });
+
+            localStorage.setItem('userChats', JSON.stringify(chats));
+            document.getElementById('adminReplyInput').value = '';
+            loadUserChats();
+            
+            addActivityLog('Mengirim balasan ke user');
+            showNotification('✅ Pesan berhasil dikirim ke user!', 'success');
+        }
+
+        function sendBroadcast() {
+            const message = prompt('Masukkan pesan broadcast untuk semua user:');
+            if (message) {
+                const chats = JSON.parse(localStorage.getItem('userChats') || '{}');
+                
+                Object.keys(chats).forEach(userKey => {
+                    chats[userKey].messages.push({
+                        sender: 'owner',
+                        message: '📢 [BROADCAST] ' + message,
+                        timestamp: new Date().toISOString()
+                    });
+                });
+
+                localStorage.setItem('userChats', JSON.stringify(chats));
+                loadUserChats();
+                addActivityLog('Mengirim broadcast ke semua user');
+                showNotification('✅ Broadcast berhasil dikirim!', 'success');
+            }
+        }
+
+        function clearAllChats() {
+            if (confirm('Yakin mau hapus SEMUA chat dari semua user?')) {
+                localStorage.removeItem('userChats');
+                loadUserChats();
+                addActivityLog('Menghapus semua chat');
+                showNotification('🗑️ Semua chat berhasil dihapus!', 'info');
+            }
+        }
+
+        function exportChats() {
+            const chats = localStorage.getItem('userChats');
+            if (!chats || chats === '{}') {
+                showNotification('❌ Tidak ada data chat untuk di-export!', 'error');
+                return;
+            }
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(chats);
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "chat_backup_" + new Date().toISOString().split('T')[0] + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            
+            addActivityLog('Mengexport data chat');
+            showNotification('💾 Chat berhasil di-export!', 'success');
+        }
+
+        function refreshChats() {
+            loadUserChats();
+            addActivityLog('Manual refresh chat');
+            showNotification('🔄 Chat diperbarui!', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg text-white font-semibold shadow-lg ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Auto refresh every 10 seconds
+        setInterval(loadUserChats, 10000);
+        setInterval(updateCurrentTime, 1000);
+
+        // Load chats on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserChats();
+            updateCurrentTime();
+            addActivityLog('Admin panel dimulai');
+        });
+    </script>
+</body>
+</html>

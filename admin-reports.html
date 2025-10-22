@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reports - Fii</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+        }
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+        .status-processing {
+            background: rgba(0, 123, 255, 0.2);
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+        .status-resolved {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+        .report-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="location.href='laporan.html'" class="btn-primary flex items-center space-x-2">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Kembali</span>
+                </button>
+                <button onclick="logoutAdmin()" class="btn-primary flex items-center space-x-2 bg-red-600 hover:bg-red-700">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Admin Panel</h1>
+            <p class="text-white opacity-90">Kelola laporan bug dari pengguna</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="glass-card p-6 text-center">
+                <div class="text-3xl font-bold text-white mb-2" id="totalReports">0</div>
+                <div class="text-white opacity-90">Total Laporan</div>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <div class="text-3xl font-bold text-yellow-400 mb-2" id="pendingReports">0</div>
+                <div class="text-white opacity-90">Pending</div>
+            </div>
+            <div class="glass-card p-6 text-center">
+                <div class="text-3xl font-bold text-green-400 mb-2" id="resolvedReports">0</div>
+                <div class="text-white opacity-90">Selesai</div>
+            </div>
+        </div>
+
+        <!-- Reports List -->
+        <div class="glass-card p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Daftar Laporan</h2>
+                <button onclick="refreshReports()" class="btn-primary flex items-center space-x-2">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+
+            <div id="reportsList" class="space-y-4">
+                <!-- Reports will be loaded here -->
+            </div>
+
+            <div id="noReports" class="text-center text-white py-8 hidden">
+                <i class="fas fa-inbox text-6xl mb-4 opacity-50"></i>
+                <p class="text-xl">Belum ada laporan</p>
+                <p class="opacity-75">Semua laporan yang masuk akan muncul di sini</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if admin is logged in
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'laporan.html';
+        }
+
+        // Load reports on page load
+        document.addEventListener('DOMContentLoaded', loadReports);
+
+        function loadReports() {
+            const reports = JSON.parse(localStorage.getItem('bugReports')) || [];
+            const reportsList = document.getElementById('reportsList');
+            const noReports = document.getElementById('noReports');
+
+            // Update stats
+            document.getElementById('totalReports').textContent = reports.length;
+            document.getElementById('pendingReports').textContent = reports.filter(r => r.status === 'pending').length;
+            document.getElementById('resolvedReports').textContent = reports.filter(r => r.status === 'resolved').length;
+
+            if (reports.length === 0) {
+                reportsList.innerHTML = '';
+                noReports.classList.remove('hidden');
+                return;
+            }
+
+            noReports.classList.add('hidden');
+            reportsList.innerHTML = '';
+
+            // Sort reports by timestamp (newest first)
+            reports.sort((a, b) => b.id - a.id);
+
+            reports.forEach(report => {
+                const reportCard = document.createElement('div');
+                reportCard.className = 'report-card';
+                
+                let statusClass = 'status-pending';
+                let statusText = 'Pending';
+                
+                if (report.status === 'processing') {
+                    statusClass = 'status-processing';
+                    statusText = 'Diproses';
+                } else if (report.status === 'resolved') {
+                    statusClass = 'status-resolved';
+                    statusText = 'Selesai';
+                }
+
+                reportCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-800">${report.feature}</h3>
+                            <p class="text-gray-600">Dilaporkan oleh: ${report.userName}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium ${statusClass}">
+                                ${statusText}
+                            </span>
+                            <span class="text-gray-500 text-sm">${report.timestamp}</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4">${report.message}</p>
+                    <div class="flex space-x-2">
+                        ${report.status !== 'processing' && report.status !== 'resolved' ? 
+                            `<button onclick="updateStatus(${report.id}, 'processing')" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+                                <i class="fas fa-cog mr-2"></i>Proses
+                            </button>` : ''
+                        }
+                        ${report.status !== 'resolved' ? 
+                            `<button onclick="updateStatus(${report.id}, 'resolved')" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">
+                                <i class="fas fa-check mr-2"></i>Selesai
+                            </button>` : ''
+                        }
+                        <button onclick="deleteReport(${report.id})" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+                            <i class="fas fa-trash mr-2"></i>Hapus
+                        </button>
+                    </div>
+                `;
+                
+                reportsList.appendChild(reportCard);
+            });
+        }
+
+        function updateStatus(reportId, newStatus) {
+            const reports = JSON.parse(localStorage.getItem('bugReports')) || [];
+            const reportIndex = reports.findIndex(r => r.id === reportId);
+            
+            if (reportIndex !== -1) {
+                reports[reportIndex].status = newStatus;
+                localStorage.setItem('bugReports', JSON.stringify(reports));
+                loadReports();
+                
+                let statusText = newStatus === 'processing' ? 'diproses' : 'diselesaikan';
+                alert(`Laporan berhasil diubah status menjadi ${statusText}`);
+            }
+        }
+
+        function deleteReport(reportId) {
+            if (confirm('Apakah kamu yakin ingin menghapus laporan ini?')) {
+                const reports = JSON.parse(localStorage.getItem('bugReports')) || [];
+                const filteredReports = reports.filter(r => r.id !== reportId);
+                localStorage.setItem('bugReports', JSON.stringify(filteredReports));
+                loadReports();
+                alert('Laporan berhasil dihapus');
+            }
+        }
+
+        function refreshReports() {
+            loadReports();
+            alert('Data laporan diperbarui');
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'laporan.html';
+        }
+
+        // Auto refresh every 30 seconds
+        setInterval(loadReports, 30000);
+    </script>
+</body>
+</html>

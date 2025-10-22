@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Fii</title>
+        <meta name="description" content="your heart shone, but he never saw it from your tower">
+        <meta name="keywords" content="how long will this go on?">
+        <meta property="og:title" content="Fii" />
+        <meta property="og:description" content="your heart shone, but he never saw it from your tower" />
+        <meta property="og:url" content="https://www.fii.live" />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://github.com/fixx12/fotoo/blob/main/output_hd.png?raw=true" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            
+            :root {
+                --bg-primary: #ffffff;
+                --bg-secondary: #f8f9fa;
+                --text-primary: #000000;
+                --text-secondary: #666666;
+                --card-bg: #ffffff;
+                --border-color: #e0e0e0;
+                --accent-color: #1DB954;
+                --hover-color: #f0f0f0;
+                --verified-color: #1DA1F2;
+            }
+
+            [data-theme="dark"] {
+                --bg-primary: #000000;
+                --bg-secondary: #121212;
+                --text-primary: #ffffff;
+                --text-secondary: #b3b3b3;
+                --card-bg: #181818;
+                --border-color: #282828;
+                --accent-color: #1DB954;
+                --hover-color: #1a1a1a;
+                --verified-color: #1DA1F2;
+            }
+            
+            body {
+                background-color: var(--bg-primary);
+                color: var(--text-primary);
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 15px;
+                transition: all 0.3s ease;
+            }
+
+            .theme-toggle {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--card-bg);
+                border: 2px solid var(--border-color);
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 1.2rem;
+                color: var(--text-primary);
+                transition: all 0.3s ease;
+                z-index: 1000;
+            }
+
+            .theme-toggle:hover {
+                transform: scale(1.1);
+                border-color: var(--accent-color);
+            }
+
+            /* Loading Animation - Sama persis seperti kode atas */
+            #loading {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: var(--bg-primary);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                transition: opacity 0.5s ease;
+            }
+            
+            .spotify-loader {
+                display: flex;
+                align-items: end;
+                gap: 4px;
+                height: 30px;
+                margin-bottom: 20px;
+            }
+            
+            .loader-bar {
+                width: 6px;
+                background: linear-gradient(180deg, var(--text-primary), var(--text-secondary));
+                border-radius: 3px;
+            }
+            
+            .loader-bar:nth-child(1) { height: 8px; animation: bounce 1.2s infinite ease-in-out -0.9s; }
+            .loader-bar:nth-child(2) { height: 16px; animation: bounce 1.2s infinite ease-in-out -0.6s; }
+            .loader-bar:nth-child(3) { height: 24px; animation: bounce 1.2s infinite ease-in-out -0.3s; }
+            .loader-bar:nth-child(4) { height: 30px; animation: bounce 1.2s infinite ease-in-out; }
+            
+            @keyframes bounce {
+                0%, 100% { transform: scaleY(0.3); }
+                50% { transform: scaleY(1); }
+            }
+            
+            .loading-text {
+                color: var(--text-primary);
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 1px;
+            }
+            
+            .profile-card {
+                width: 100%;
+                max-width: 400px;
+                background: var(--card-bg);
+                border-radius: 20px;
+                overflow: hidden;
+                position: relative;
+                margin-top: 20px;
+                opacity: 0;
+                transform: translateY(20px);
+                animation: fadeInUp 0.8s ease 0.5s forwards;
+                border: 1px solid var(--border-color);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            }
+            
+            @keyframes fadeInUp {
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .profile-info {
+                text-align: center;
+                padding: 25px 20px 20px;
+            }
+            
+            .avatar-container {
+                display: inline-block;
+                border-radius: 50%;
+                padding: 4px;
+                background: linear-gradient(45deg, #667eea, #764ba2, #667eea);
+                margin-bottom: 15px;
+            }
+            
+            .avatar {
+                width: 100px;
+                height: 100px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 3px solid var(--card-bg);
+                display: block;
+            }
+            
+            .profile-name {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 8px;
+                gap: 8px;
+            }
+            
+            .name {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--text-primary);
+            }
+            
+            .verified-badge {
+                color: var(--verified-color);
+                font-size: 1.2rem;
+            }
+            
+            .profile-bio {
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+                margin-bottom: 20px;
+                line-height: 1.5;
+                padding: 0 10px;
+            }
+            
+            .links-section {
+                padding: 0 20px 15px;
+            }
+            
+            .link-item {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--bg-secondary);
+                color: var(--text-primary);
+                text-decoration: none;
+                padding: 14px 20px;
+                border-radius: 12px;
+                margin-bottom: 12px;
+                transition: all 0.3s ease;
+                border: 1px solid var(--border-color);
+                font-size: 0.95rem;
+                font-weight: 500;
+            }
+            
+            .link-item:hover {
+                background: var(--hover-color);
+                transform: translateY(-2px);
+                border-color: var(--accent-color);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+            
+            .link-icon {
+                margin-right: 10px;
+                width: 16px;
+                text-align: center;
+                font-size: 1rem;
+            }
+            
+            .spotify-section {
+                padding: 0 20px 25px;
+            }
+            
+            .spotify-embed {
+                width: 100%;
+                height: 200px;
+                border: none;
+                border-radius: 12px;
+                background: var(--card-bg);
+                margin-bottom: 15px;
+                border: 1px solid var(--border-color);
+            }
+            
+            .lyric {
+                text-align: center;
+                color: var(--text-secondary);
+                font-style: italic;
+                font-size: 0.85rem;
+                margin-top: 15px;
+                padding: 15px 12px 0;
+                line-height: 1.5;
+                border-top: 1px solid var(--border-color);
+            }
+
+            .dana-modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.9);
+                z-index: 1000;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+
+            .dana-content {
+                background: var(--card-bg);
+                padding: 30px;
+                border-radius: 20px;
+                text-align: center;
+                max-width: 320px;
+                width: 100%;
+                border: 2px solid var(--accent-color);
+                color: var(--text-primary);
+            }
+
+            .dana-qr {
+                width: 200px;
+                height: 200px;
+                border-radius: 12px;
+                margin: 15px 0;
+                border: 2px solid var(--text-primary);
+            }
+
+            .close-modal {
+                background: var(--accent-color);
+                color: #000;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 25px;
+                cursor: pointer;
+                font-weight: bold;
+                margin-top: 10px;
+                transition: all 0.3s ease;
+                font-size: 0.9rem;
+            }
+
+            .close-modal:hover {
+                transform: scale(1.05);
+            }
+
+            /* Notification Button Styles */
+            .notification-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--bg-secondary);
+                color: var(--text-primary);
+                text-decoration: none;
+                padding: 14px 20px;
+                border-radius: 12px;
+                margin-bottom: 12px;
+                transition: all 0.3s ease;
+                border: 1px solid var(--border-color);
+                font-size: 0.95rem;
+                font-weight: 500;
+                width: 100%;
+                cursor: pointer;
+            }
+
+            .notification-btn:hover {
+                background: var(--hover-color);
+                transform: translateY(-2px);
+                border-color: var(--accent-color);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+            .notification-icon {
+                margin-right: 10px;
+                width: 16px;
+                text-align: center;
+                font-size: 1rem;
+                color: #ff6b6b;
+            }
+
+            .notification-dot {
+                background: #ffeb3b;
+                color: #000;
+                border-radius: 50%;
+                width: 20px;
+                height: 20px;
+                font-size: 0.7rem;
+                font-weight: bold;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-left: 8px;
+                animation: bounce 1s infinite;
+            }
+
+            @keyframes bounce {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+                    /* Mobile Optimizations */
+            @media (max-width: 480px) {
+                body {
+                    padding: 10px;
+                }
+                
+                .profile-card {
+                    max-width: 100%;
+                    border-radius: 15px;
+                }
+                
+                .avatar {
+                    width: 90px;
+                    height: 90px;
+                }
+                
+                .name {
+                    font-size: 1.4rem;
+                }
+                
+                .link-item, .notification-btn {
+                    padding: 16px 20px;
+                    font-size: 1rem;
+                }
+                
+                .theme-toggle {
+                    width: 45px;
+                    height: 45px;
+                    top: 15px;
+                    right: 15px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+
+        <!-- Loading Screen - Sama persis seperti kode atas -->
+        <div id="loading">
+            <div class="spotify-loader">
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+            </div>
+            <div class="loading-text">FII</div>
+        </div>
+
+        <!-- Notification Modal -->
+        <div id="notificationModal" class="dana-modal">
+            <div class="dana-content">
+                <div class="text-center mb-4">
+                    <i class="fas fa-comment-dots text-4xl text-blue-500 mb-3"></i>
+                    <h3 class="text-xl font-bold">Pesan Baru Masuk! 📩</h3>
+                </div>
+                <p style="color: var(--text-secondary); margin: 15px 0; line-height: 1.6;">
+                    <strong>Halo! Ini khusus FII cuy! 🚀</strong><br><br>
+                    Untuk membalas pesan kalian, silahkan kunjungi panel admin dengan login terlebih dahulu.
+                </p>
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="visitAdminPanel()" class="flex-1 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition font-bold">
+                        Ya Kunjungi
+                    </button>
+                    <button onclick="closeNotificationModal()" class="flex-1 bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition">
+                        Kembali
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Login Modal -->
+        <div id="adminLoginModal" class="dana-modal">
+            <div class="dana-content">
+                <div class="text-center mb-4">
+                    <i class="fas fa-lock text-3xl text-blue-500 mb-3"></i>
+                    <h3 class="text-xl font-bold">Admin Login</h3>
+                    <p class="text-sm text-gray-500 mt-1">Masuk ke panel admin</p>
+                </div>
+                <input type="text" id="adminUsername" placeholder="Username" class="w-full p-4 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:border-blue-500 bg-white text-black">
+                <input type="password" id="adminPassword" placeholder="Password" class="w-full p-4 border border-gray-300 rounded-lg mb-4 focus:outline-none focus:border-blue-500 bg-white text-black">
+                <div class="flex space-x-3">
+                    <button onclick="loginAdmin()" class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-bold">
+                        Login
+                    </button>
+                    <button onclick="closeAdminLogin()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dana Modal -->
+        <div class="dana-modal" id="danaModal">
+            <div class="dana-content">
+                <h3>Support Fii via Dana</h3>
+                <img src="https://github.com/fixx12/dana-payment-/blob/main/IMG_20251005_011743.jpg?raw=true" alt="Dana QR" class="dana-qr">
+                <p style="color: var(--text-secondary); margin: 10px 0;">Scan QR code untuk support</p>
+                <button class="close-modal" onclick="closeDanaModal()">Tutup</button>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-info">
+                <div class="avatar-container">
+                    <img src="https://github.com/fixx12/fotoo/blob/main/output_hd.png?raw=true" alt="Fii" class="avatar">
+                </div>
+                
+                <div class="profile-name">
+                    <h1 class="name">Fii</h1>
+                    <span class="verified-badge">
+                        <i class="fas fa-check-circle"></i>
+                    </span>
+                </div>
+                
+                <p class="profile-bio">your heart shone, but he never saw it from your tower</p>
+            </div>
+            
+            <div class="links-section">
+                <!-- Notification Button -->
+                <button class="notification-btn" onclick="showNotificationModal()">
+                    <i class="fas fa-bell notification-icon"></i>
+                    Cek Notifikasi
+                    <div class="notification-dot">1</div>
+                </button>
+
+                <a href="https://whatsapp.com/channel/0029VbAjQFa11ulWyLM3gU3T" class="link-item">
+                    <i class="fab fa-whatsapp link-icon"></i> Channel WA
+                </a>
+                <a href="https://wa.me/6287881928428" class="link-item">
+                    <i class="fas fa-user link-icon"></i> Contact Owner
+                </a>
+                <a href="https://www.instagram.com/rfiifrmnsyh" class="link-item">
+                    <i class="fab fa-instagram link-icon"></i> Instagram
+                </a>
+                <a href="integration.html" class="link-item">
+                    <i class="fas fa-tools link-icon"></i> Integration
+                </a>
+                <a href="ai.html" class="link-item">
+                    <i class="fas fa-robot link-icon"></i> AI Assistant
+                </a>
+                <a href="chat.html" class="link-item">
+                    <i class="fas fa-comments link-icon"></i> Chat Owner
+                </a>
+                <a href="laporan.html" class="link-item">
+                    <i class="fas fa-flag link-icon"></i> Laporan
+                </a>
+                <a href="bug.html" class="link-item">
+                    <i class="fas fa-bug link-icon"></i> Bug
+                </a>
+                <a href="#" class="link-item" onclick="showDanaModal()">
+                    <i class="fas fa-heart link-icon"></i> Support
+                </a>
+            </div>
+            
+            <div class="spotify-section">
+                <iframe class="spotify-embed" src="https://open.spotify.com/embed/playlist/5A5GK0C491InuajSjrYTP2?si=ersyJwMbQrK0RWJvjF4aUw" 
+                        frameborder="0" 
+                        allowtransparency="true" 
+                        allow="encrypted-media">
+                </iframe>
+                
+                <p class="lyric">idk. Fii</p>
+            </div>
+        </div>
+
+        <script>
+            // Theme Management
+            const themeToggle = document.getElementById('themeToggle');
+            const currentTheme = localStorage.getItem('theme') || 'light';
+
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon();
+
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon();
+            });
+
+            function updateThemeIcon() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const icon = themeToggle.querySelector('i');
+                
+                if (currentTheme === 'light') {
+                    icon.className = 'fas fa-moon';
+                } else {
+                    icon.className = 'fas fa-sun';
+                }
+            }
+
+            // Loading animation - Sama persis seperti kode atas
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(() => {
+                    document.getElementById('loading').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loading').style.display = 'none';
+                    }, 500);
+                }, 2000);
+                
+                const elements = document.querySelectorAll('.profile-info, .links-section, .spotify-section');
+                
+                elements.forEach((element, index) => {
+                    element.style.opacity = '0';
+                    element.style.transform = 'translateY(15px)';
+                    element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    
+                    setTimeout(() => {
+                        element.style.opacity = '1';
+                        element.style.transform = 'translateY(0)';
+                    }, 800 + (index * 150));
+                });
+            });
+
+            // Notification Functions
+            function showNotificationModal() {
+                document.getElementById('notificationModal').style.display = 'flex';
+            }
+
+            function closeNotificationModal() {
+                document.getElementById('notificationModal').style.display = 'none';
+            }
+
+            function visitAdminPanel() {
+                closeNotificationModal();
+                document.getElementById('adminLoginModal').style.display = 'flex';
+            }
+
+            function closeAdminLogin() {
+                document.getElementById('adminLoginModal').style.display = 'none';
+            }
+
+            function loginAdmin() {
+                const username = document.getElementById('adminUsername').value;
+                const password = document.getElementById('adminPassword').value;
+                
+                if (username === 'Fiixyz1209' && password === 'Fixganteng12099') {
+                    window.location.href = 'admin-chat.html';
+                } else {
+                    alert('Username atau password salah!');
+                }
+            }
+
+            // Dana Modal Functions
+            function showDanaModal() {
+                document.getElementById('danaModal').style.display = 'flex';
+            }
+
+            function closeDanaModal() {
+                document.getElementById('danaModal').style.display = 'none';
+            }
+
+            // Close modals when clicking outside
+            document.querySelectorAll('.dana-modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

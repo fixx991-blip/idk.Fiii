@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sticker & Download Tools - Fii</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .back-btn i {
+            margin-right: 8px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .tool-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .tool-icon {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+        
+        .tool-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+        
+        .tool-card p {
+            color: #b3b3b3;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .input-field::placeholder {
+            color: #9ca3af;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 14px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+        
+        .result-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            max-height: 300px;
+            object-fit: contain;
+        }
+        
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .download-btn i {
+            margin-right: 8px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .loading i {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .color-option {
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.05);
+        }
+        
+        .color-option.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+        
+        .error-message {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: none;
+        }
+
+        /* Rating Section Styles */
+        .rating-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .rating-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .rating-form {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        .star {
+            font-size: 24px;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #fbbf24;
+            transform: scale(1.2);
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .review-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .review-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: white;
+        }
+
+        .review-date {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .review-stars {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .review-content {
+            color: #e5e7eb;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .reply-btn {
+            background: transparent;
+            border: 1px solid #4b5563;
+            color: #9ca3af;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reply-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .reply-form {
+            margin-top: 15px;
+            padding-left: 20px;
+            border-left: 2px solid #4b5563;
+        }
+
+        .reply-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .reply-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .reply-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reply-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tool-card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .color-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .review-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .reply-form {
+                padding-left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Kembali ke Main
+        </a>
+        
+        <div class="header">
+            <h1>Sticker & Download Tools</h1>
+            <p style="color: #b3b3b3;">Buat stiker BRAT dan download konten media</p>
+        </div>
+        
+        <div class="tools-grid">
+            <!-- BRAT Sticker Maker -->
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-sticky-note"></i>
+                </div>
+                <h3>BRAT Sticker Maker</h3>
+                <p>Buat stiker BRAT dengan berbagai warna background dan text. Hasil bisa didownload sebagai gambar.</p>
+                
+                <div class="input-group">
+                    <input type="text" id="bratText" placeholder="Masukkan teks untuk stiker..." class="input-field">
+                </div>
+                
+                <div class="color-options">
+                    <div class="color-option selected" style="background: #10b981; color: white;" data-bg="hijau">Hijau</div>
+                    <div class="color-option" style="background: #ef4444; color: white;" data-bg="merah">Merah</div>
+                    <div class="color-option" style="background: #3b82f6; color: white;" data-bg="biru">Biru</div>
+                    <div class="color-option" style="background: #8b5cf6; color: white;" data-bg="ungu">Ungu</div>
+                    <div class="color-option" style="background: #f59e0b; color: white;" data-bg="orange">Orange</div>
+                    <div class="color-option" style="background: #ec4899; color: white;" data-bg="pink">Pink</div>
+                </div>
+                
+                <button onclick="generateBratSticker()" class="btn-primary">
+                    <i class="fas fa-magic"></i> Generate Sticker
+                </button>
+                
+                <div class="loading" id="bratLoading">
+                    <i class="fas fa-spinner"></i> Sedang membuat stiker...
+                </div>
+                
+                <div class="error-message" id="bratError"></div>
+                
+                <div class="result-container" id="bratResult">
+                    <img id="bratImage" class="result-image" alt="BRAT Sticker">
+                    <button onclick="downloadImage('bratImage', 'brat-sticker')" class="download-btn">
+                        <i class="fas fa-download"></i> Download Sticker
+                    </button>
+                </div>
+            </div>
+
+            <!-- Instagram Downloader -->
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fab fa-instagram"></i>
+                </div>
+                <h3>Instagram Downloader</h3>
+                <p>Download video, foto, dan reel dari Instagram. Support semua jenis konten Instagram.</p>
+                
+                <div class="input-group">
+                    <input type="text" id="instagramUrl" placeholder="https://instagram.com/p/xxxxxx/" class="input-field">
+                </div>
+                
+                <button onclick="downloadInstagram()" class="btn-primary">
+                    <i class="fas fa-download"></i> Download Instagram
+                </button>
+                
+                <div class="loading" id="instagramLoading">
+                    <i class="fas fa-spinner"></i> Sedang mendownload...
+                </div>
+                
+                <div class="error-message" id="instagramError"></div>
+                
+                <div class="result-container" id="instagramResult">
+                    <div id="instagramMedia"></div>
+                    <button id="instagramDownload" class="download-btn" style="display: none;">
+                        <i class="fas fa-download"></i> Download Media
+                    </button>
+                </div>
+            </div>
+               <!-- iPhone Quoted Creator -->
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>iPhone Quoted Creator</h3>
+                <p>Buat screenshot pesan iPhone yang aesthetic. Perfect untuk quotes dan status media sosial.</p>
+                
+                <div class="input-group">
+                    <input type="text" id="iqcText" placeholder="Masukkan pesan untuk iPhone quote..." class="input-field">
+                </div>
+                
+                <button onclick="generateIqc()" class="btn-primary">
+                    <i class="fas fa-quote-right"></i> Generate iPhone Quote
+                </button>
+                
+                <div class="loading" id="iqcLoading">
+                    <i class="fas fa-spinner"></i> Sedang membuat quote...
+                </div>
+                
+                <div class="error-message" id="iqcError"></div>
+                
+                <div class="result-container" id="iqcResult">
+                    <img id="iqcImage" class="result-image" alt="iPhone Quote">
+                    <button onclick="downloadImage('iqcImage', 'iphone-quote')" class="download-btn">
+                        <i class="fas fa-download"></i> Download Quote
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rating & Review Section -->
+        <div class="rating-section">
+            <h2 class="rating-title">⭐ Ulasan & Rating</h2>
+            
+            <!-- Rating Form -->
+            <div class="rating-form">
+                <h3 style="margin-bottom: 15px; color: white;">Beri Rating Pengalaman Anda</h3>
+                <div class="star-rating" id="starRating">
+                    <span class="star" data-rating="1">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="5">★</span>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="userName" placeholder="Nama Anda" class="input-field">
+                </div>
+                <div class="input-group">
+                    <textarea id="reviewText" placeholder="Bagikan pengalaman Anda..." class="input-field" rows="3"></textarea>
+                </div>
+                <button onclick="submitReview()" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Kirim Ulasan
+                </button>
+            </div>
+
+            <!-- Reviews List -->
+            <div id="reviewsList">
+                <!-- Reviews akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Color selection untuk BRAT Sticker
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // Fungsi download gambar
+        function downloadImage(imageId, filename) {
+            const image = document.getElementById(imageId);
+            if (!image.src) {
+                alert('Tidak ada gambar untuk didownload!');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.href = image.src;
+            link.download = `${filename}-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // BRAT Sticker Generator
+        async function generateBratSticker() {
+            const text = document.getElementById('bratText').value.trim();
+            const selectedColor = document.querySelector('.color-option.selected').getAttribute('data-bg');
+            
+            if (!text) {
+                showError('bratError', 'Masukkan teks terlebih dahulu!');
+                return;
+            }
+
+            const loading = document.getElementById('bratLoading');
+            const result = document.getElementById('bratResult');
+            const error = document.getElementById('bratError');
+
+            hideError('bratError');
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const apiUrl = `https://aqul-brat.hf.space/?text=${encodeURIComponent(text)}&background=${selectedColor}&color=black`;
+                console.log('BRAT API URL:', apiUrl);
+                
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error('API tidak merespon');
+                
+                const blob = await response.blob();
+                const imageUrl = URL.createObjectURL(blob);
+                
+                document.getElementById('bratImage').src = imageUrl;
+                
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                showError('bratError', 'Gagal membuat stiker: ' + error.message);
+            }
+        }
+
+        // Instagram Downloader
+        async function downloadInstagram() {
+            const url = document.getElementById('instagramUrl').value.trim();
+            
+            if (!url) {
+                showError('instagramError', 'Masukkan link Instagram terlebih dahulu!');
+                return;
+            }
+
+            const loading = document.getElementById('instagramLoading');
+            const result = document.getElementById('instagramResult');
+            const error = document.getElementById('instagramError');
+
+            hideError('instagramError');
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const apiUrl = `https://api.ryuu-dev.offc.my.id/download/instagram?url=${encodeURIComponent(url)}`;
+                console.log('Instagram API URL:', apiUrl);
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                if (!data.result || (!data.result.videos && !data.result.images)) {
+                    throw new Error('Media tidak ditemukan');
+                }
+
+                const mediaContainer = document.getElementById('instagramMedia');
+                mediaContainer.innerHTML = '';
+                
+                let mediaUrl = '';
+                
+                if (data.result.videos && data.result.videos.length > 0) {
+                    mediaUrl = data.result.videos[0];
+                    mediaContainer.innerHTML = `<video controls class="result-image"><source src="${mediaUrl}" type="video/mp4"></video>`;
+                } else if (data.result.images && data.result.images.length > 0) {
+                    mediaUrl = data.result.images[0];
+                    mediaContainer.innerHTML = `<img src="${mediaUrl}" class="result-image" alt="Instagram Media">`;
+                }
+
+                const downloadBtn = document.getElementById('instagramDownload');
+                downloadBtn.style.display = 'inline-flex';
+                downloadBtn.onclick = () => {
+                    const link = document.createElement('a');
+                    link.href = mediaUrl;
+                    link.download = `instagram-${Date.now()}.${mediaUrl.includes('.mp4') ? 'mp4' : 'jpg'}`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                };
+                
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                showError('instagramError', 'Gagal download Instagram: ' + error.message);
+            }
+        }
+
+        // iPhone Quoted Creator
+        async function generateIqc() {
+            const text = document.getElementById('iqcText').value.trim();
+            
+            if (!text) {
+                showError('iqcError', 'Masukkan pesan terlebih dahulu!');
+                return;
+            }
+
+            const loading = document.getElementById('iqcLoading');
+            const result = document.getElementById('iqcResult');
+            const error = document.getElementById('iqcError');
+
+            hideError('iqcError');
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const currentTime = new Date().toLocaleTimeString('id-ID', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: false 
+                });
+                
+                const apiUrl = `https://api.zenzxz.my.id/api/maker/fakechatiphone?text=${encodeURIComponent(text)}&chatime=${encodeURIComponent(currentTime)}&statusbartime=${encodeURIComponent(currentTime)}`;
+                console.log('IQC API URL:', apiUrl);
+                
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error('API tidak merespon');
+                
+                const blob = await response.blob();
+                const imageUrl = URL.createObjectURL(blob);
+                
+                document.getElementById('iqcImage').src = imageUrl;
+                
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                showError('iqcError', 'Gagal membuat iPhone quote: ' + error.message);
+            }
+        }
+
+        // Helper functions untuk error handling
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.style.display = 'none';
+        }
+
+        // Handle Enter key untuk semua input
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const card = this.closest('.tool-card');
+                    const button = card.querySelector('.btn-primary');
+                    button.click();
+                }
+            });
+        });
+
+        // Initialize - sembunyikan semua result container
+        document.querySelectorAll('.result-container').forEach(container => {
+            container.style.display = 'none';
+        });
+
+        // ==================== RATING SYSTEM ====================
+        let currentRating = 0;
+        let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+
+        // Star rating functionality
+        document.querySelectorAll('.star').forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.getAttribute('data-rating'));
+                currentRating = rating;
+                
+                // Update star display
+                document.querySelectorAll('.star').forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Submit review
+        function submitReview() {
+            const userName = document.getElementById('userName').value.trim();
+            const reviewText = document.getElementById('reviewText').value.trim();
+            
+            if (!userName) {
+                alert('Masukkan nama Anda!');
+                return;
+            }
+            
+            if (!reviewText) {
+                alert('Masukkan ulasan Anda!');
+                return;
+            }
+            
+            if (currentRating === 0) {
+                alert('Beri rating bintang!');
+                return;
+            }
+
+            const review = {
+                id: Date.now(),
+                userName: userName,
+                rating: currentRating,
+                text: reviewText,
+                date: new Date().toLocaleDateString('id-ID'),
+                replies: []
+            };
+
+            reviews.unshift(review);
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+            
+            // Reset form
+            document.getElementById('userName').value = '';
+            document.getElementById('reviewText').value = '';
+            currentRating = 0;
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('active');
+            });
+            
+            loadReviews();
+            alert('Ulasan berhasil dikirim!');
+        }
+
+        // Load reviews
+        function loadReviews() {
+            const reviewsList = document.getElementById('reviewsList');
+            reviewsList.innerHTML = '';
+
+            if (reviews.length === 0) {
+                reviewsList.innerHTML = '<p style="text-align: center; color: #9ca3af;">Belum ada ulasan. Jadilah yang pertama!</p>';
+                return;
+            }
+
+            reviews.forEach(review => {
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+                reviewItem.innerHTML = `
+                    <div class="review-header">
+                        <div class="review-user">
+                            <div class="user-avatar">${review.userName.charAt(0).toUpperCase()}</div>
+                            <div class="review-meta">
+                                <div class="user-name">${review.userName}</div>
+                                <div class="review-date">${review.date}</div>
+                            </div>
+                        </div>
+                        <div class="review-stars">
+                            ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}
+                        </div>
+                    </div>
+                    <div class="review-content">${review.text}</div>
+                    <button class="reply-btn" onclick="showReplyForm(${review.id})">
+                        <i class="fas fa-reply"></i> Balas
+                    </button>
+                    <div id="replyForm-${review.id}" class="reply-form" style="display: none;">
+                        <div class="input-group">
+                            <input type="text" id="replyName-${review.id}" placeholder="Nama Anda" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <textarea id="replyText-${review.id}" placeholder="Tulis balasan..." class="input-field" rows="2"></textarea>
+                        </div>
+                        <button class="btn-primary" onclick="submitReply(${review.id})" style="padding: 8px 16px; font-size: 12px;">
+                            <i class="fas fa-paper-plane"></i> Kirim Balasan
+                        </button>
+                    </div>
+                    ${review.replies.map(reply => `
+                        <div class="reply-item">
+                            <div class="reply-header">
+                                <div class="reply-user">
+                                    <div class="reply-avatar">${reply.userName.charAt(0).toUpperCase()}</div>
+                                    <div class="review-meta">
+                                        <div class="user-name">${reply.userName}</div>
+                                        <div class="review-date">${reply.date}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-content">${reply.text}</div>
+                        </div>
+                    `).join('')}
+                `;
+                reviewsList.appendChild(reviewItem);
+            });
+        }
+
+        // Show reply form
+        function showReplyForm(reviewId) {
+            const replyForm = document.getElementById(`replyForm-${reviewId}`);
+            replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Submit reply
+        function submitReply(reviewId) {
+            const replyName = document.getElementById(`replyName-${reviewId}`).value.trim();
+            const replyText = document.getElementById(`replyText-${reviewId}`).value.trim();
+            
+            if (!replyName || !replyText) {
+                alert('Isi nama dan balasan!');
+                return;
+            }
+
+            const review = reviews.find(r => r.id === reviewId);
+            if (review) {
+                review.replies.push({
+                    userName: replyName,
+                    text: replyText,
+                    date: new Date().toLocaleDateString('id-ID')
+                });
+                
+                localStorage.setItem('reviews', JSON.stringify(reviews));
+                loadReviews();
+                
+                // Reset form
+                document.getElementById(`replyName-${reviewId}`).value = '';
+                document.getElementById(`replyText-${reviewId}`).value = '';
+            }
+        }
+
+        // Load reviews on page load
+        document.addEventListener('DOMContentLoaded', loadReviews);
+    </script>
+</body>
+</html>

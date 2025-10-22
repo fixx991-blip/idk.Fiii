@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - Fii</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://github.com/fixx12/background-/blob/54c420bc122baed334dee6c7fa02816d1cf795e2/IMG-20250928-WA0557.jpg?raw=true');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+        .message-user {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+            padding: 10px 14px;
+            margin: 6px 0;
+            max-width: 85%;
+            margin-left: auto;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .message-ai {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border-radius: 18px 18px 18px 4px;
+            padding: 10px 14px;
+            margin: 6px 0;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .typing-dot {
+            width: 5px;
+            height: 5px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            width: 100%;
+            color: #2d3748;
+        }
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+            background: white;
+            outline: none;
+        }
+        .input-field::placeholder {
+            color: #9ca3af;
+        }
+        .api-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 10px;
+            color: white;
+        }
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: white;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .quick-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+            .message-user, .message-ai {
+                max-width: 90%;
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+            .btn-primary {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            .input-field {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            .glass-card {
+                border-radius: 14px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .message-user, .message-ai {
+                max-width: 95%;
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 text-white">
+    <!-- Audio Background -->
+    <audio id="bgMusic" loop>
+        <source src="https://github.com/lw629303-web/Musik/raw/1d230ea743254982e07086d0fa5c0ee836df8e2a/DJ%20TABOLA%20BALE%20X%20LAMPU%20KAKA%20VIRAL%20TIKTOK%20FULL%20SONG%20TERBARU%202025__%20%5BHzeP3agq2Zs%5D.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="max-w-4xl mx-auto w-full">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="location.href='index.html'" class="btn-primary flex items-center space-x-2">
+                    <i class="fas fa-arrow-left text-xs"></i>
+                    <span class="text-sm">Kembali</span>
+                </button>
+                <button onclick="toggleMusic()" id="musicToggle" class="bg-white bg-opacity-15 p-2 rounded-full hover:bg-opacity-25 transition">
+                    <i class="fas fa-play text-sm"></i>
+                </button>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">AI Assistant</h1>
+            <p class="text-gray-300 text-sm">Tanya apa saja dengan AI canggih</p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-4">
+            <!-- Chat Interface -->
+            <div class="flex-1">
+                <div class="glass-card p-4">
+                    <h2 class="text-lg font-bold mb-3">Chat dengan AI</h2>
+                    
+                    <!-- Chat Container -->
+                    <div id="chatContainer" class="h-64 md:h-80 overflow-y-auto mb-3 p-3 bg-black bg-opacity-10 rounded-lg">
+                        <div class="message-ai">
+                            <strong>AI Assistant:</strong> Halo! Saya AI Assistant Fii. Ada yang bisa saya bantu? 🤖
+                        </div>
+                    </div>
+
+                    <!-- Input Area - FIXED: Text sekarang keliatan -->
+                    <div class="flex space-x-2">
+                        <input 
+                            type="text" 
+                            id="userInput" 
+                            placeholder="Ketik pertanyaan..."
+                            class="input-field flex-1"
+                            onkeypress="handleKeyPress(event)"
+                        >
+                        <button onclick="sendMessage()" class="btn-primary px-3">
+                            <i class="fas fa-paper-plane text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- API Status - Ganti jadi FII AI -->
+                    <div class="mt-3 text-center">
+                        <span id="apiStatus" class="api-badge">FII AI - Siap digunakan</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="glass-card p-4 mt-4">
+                    <h3 class="font-bold mb-2 text-sm">Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="quickQuestion('Apa itu Fii? Ceritakan tentang creator-mu!')" class="quick-btn">
+                            Tentang Fii
+                        </button>
+                        <button onclick="quickQuestion('Bantu saya dengan coding JavaScript')" class="quick-btn">
+                            Bantuan Coding
+                        </button>
+                        <button onclick="quickQuestion('Jelaskan tentang AI dan machine learning')" class="quick-btn">
+                            Tentang AI
+                        </button>
+                        <button onclick="clearChat()" class="quick-btn bg-red-500 bg-opacity-20">
+                            Clear Chat
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Info -->
+            <div class="lg:w-64">
+                <div class="glass-card p-4">
+                    <h2 class="text-lg font-bold mb-3">AI Models</h2>
+                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                        <div class="bg-white bg-opacity-10 p-2 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold text-xs">FII AI</span>
+                                <span class="text-green-400 text-xs">●</span>
+                            </div>
+                            <p class="text-xs text-gray-300 mt-1">Main Model</p>
+                        </div>
+                        
+                        <div class="bg-white bg-opacity-10 p-2 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold text-xs">GPT-4o</span>
+                                <span class="text-green-400 text-xs">●</span>
+                            </div>
+                            <p class="text-xs text-gray-300 mt-1">Best Overall</p>
+                        </div>
+                        
+                        <div class="bg-white bg-opacity-10 p-2 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold text-xs">O3</span>
+                                <span class="text-green-400 text-xs">●</span>
+                            </div>
+                            <p class="text-xs text-gray-300 mt-1">Reasoning & Coding</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <script>
+        // API Configuration - Ganti nama jadi FII AI
+        const API_LIST = [
+            {
+                name: 'FII AI',
+                url: 'https://api.siputzx.my.id/api/ai/gpt3',
+                param: 'prompt',
+                contentParam: 'content',
+                responseKey: 'data'
+            },
+            {
+                name: 'GPT-4o',
+                url: 'https://apis.prexzyvilla.site/ai/model3',
+                param: 'prompt',
+                responseKey: 'data.response'
+            },
+            {
+                name: 'O3',
+                url: 'https://apis.prexzyvilla.site/ai/model9',
+                param: 'prompt',
+                responseKey: 'data.response'
+            }
+        ];
+
+        // Music Control
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicToggle.innerHTML = '<i class="fas fa-pause text-sm"></i>';
+            } else {
+                bgMusic.pause();
+                musicToggle.innerHTML = '<i class="fas fa-play text-sm"></i>';
+            }
+        }
+
+        // Auto play music dengan user interaction
+        document.addEventListener('click', function() {
+            if (bgMusic.paused) {
+                bgMusic.play().catch(e => console.log('Auto-play prevented'));
+                musicToggle.innerHTML = '<i class="fas fa-pause text-sm"></i>';
+            }
+        }, { once: true });
+
+        // Chat Functions
+        let currentApiIndex = 0;
+        const conversationHistory = [];
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function quickQuestion(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        function clearChat() {
+            document.getElementById('chatContainer').innerHTML = `
+                <div class="message-ai">
+                    <strong>AI Assistant:</strong> Halo! Saya AI Assistant Fii. Ada yang bisa saya bantu? 🤖
+                </div>
+            `;
+            conversationHistory.length = 0;
+        }
+
+        function addMessage(message, isUser = false) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'message-user' : 'message-ai';
+            messageDiv.innerHTML = isUser 
+                ? `<strong>You:</strong> ${message}`
+                : `<strong>AI Assistant:</strong> ${message}`;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            const chatContainer = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message-ai';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <strong>AI Assistant:</strong> 
+                <span class="typing-indicator">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </span>
+            `;
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function updateApiStatus(apiName, success = true) {
+            const statusElement = document.getElementById('apiStatus');
+            statusElement.textContent = `${apiName} ${success ? '✓' : '✗'}`;
+            statusElement.style.background = success 
+                ? 'rgba(34, 197, 94, 0.3)' 
+                : 'rgba(239, 68, 68, 0.3)';
+        }
+
+        // Helper function untuk ambil nested value dari object
+        function getNestedValue(obj, path) {
+            return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+        }
+
+        // Clean response format - HAPUS SEMUA SIMBOL #
+        function cleanResponseFormat(text) {
+            return text
+                .replace(/#/g, '') // Hapus semua tanda #
+                .replace(/\*\*(.*?)\*\*/g, '$1') // Hapus **bold**
+                .replace(/\*(.*?)\*/g, '$1') // Hapus *italic*
+                .replace(/`(.*?)`/g, '$1') // Hapus `code`
+                .replace(/_{2,}/g, '') // Hapus __underline__
+                .replace(/~{2,}/g, '') // Hapus ~~strikethrough~~
+                .replace(/\[(.*?)\]\(.*?\)/g, '$1') // Hapus [link](url)
+                .replace(/\n{3,}/g, '\n\n') // Hapus line break berlebihan
+                .replace(/\s{2,}/g, ' ') // Hapus spasi berlebihan
+                .trim();
+        }
+
+        async function sendMessage() {
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage(message, true);
+            userInput.value = '';
+
+            // Show typing indicator
+            showTyping();
+
+            // Build conversation context
+            const recentHistory = conversationHistory.slice(-3);
+            const context = recentHistory.map(conv => 
+                `User: ${conv.question}\nAssistant: ${conv.answer}`
+            ).join('\n');
+
+            // PROMPT BARU - AI KENAL FII
+            const enhancedPrompt = `Kamu adalah AI Assistant yang dibuat oleh Fii (Rafi Firmansyah). 
+Fii adalah developer muda berbakat dari Medan, Indonesia yang menciptakanmu.
+
+INFORMASI TENTANG FII (CREATOR-MU):
+- Nama: Rafi Firmansyah (Fii)
+- Lokasi: Medan, Sumatera Utara, Indonesia
+- Keahlian: Developer, Programmer, AI Specialist
+- Project: BotFiiv12, berbagai tools dan aplikasi AI
+- Kontak: WhatsApp +62 878-8192-8428, Instagram @rfiifrmnsyh
+
+Kamu sangat bangga dibuat oleh Fii dan mengenalnya dengan baik. 
+Jawab pertanyaan dengan sopan, detail, dan natural seperti manusia.
+
+${context ? `Riwayat percakapan:\n${context}\n\n` : ''}
+Pertanyaan user: ${message}
+
+Jawab dengan bahasa Indonesia yang natural dan mudah dipahami. 
+Hindari penggunaan simbol seperti #, *, _, ~, dll. 
+Berikan jawaban yang informatif dan membantu.`;
+
+            try {
+                console.log('[AI Assistant] Starting API request...');
+                
+                let response = null;
+                let usedApi = null;
+
+                // Try APIs in order until one works
+                for (let i = 0; i < API_LIST.length; i++) {
+                    const api = API_LIST[i];
+                    try {
+                        console.log(`[AI Assistant] Trying ${api.name}...`);
+                        updateApiStatus(api.name, true);
+
+                        // Build URL dengan parameter
+                        let apiUrl;
+                        if (api.name === 'FII AI') {
+                            apiUrl = `${api.url}?${api.param}=${encodeURIComponent(enhancedPrompt)}&${api.contentParam}=${encodeURIComponent(message)}`;
+                        } else {
+                            apiUrl = `${api.url}?${api.param}=${encodeURIComponent(enhancedPrompt)}`;
+                        }
+
+                        const apiResponse = await fetch(apiUrl, {
+                            method: 'GET',
+                            headers: {
+                                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                            }
+                        });
+
+                        if (!apiResponse.ok) {
+                            throw new Error(`API ${api.name} returned ${apiResponse.status}`);
+                        }
+
+                        const data = await apiResponse.json();
+                        response = getNestedValue(data, api.responseKey);
+                        
+                        if (response && response.trim()) {
+                            usedApi = api.name;
+                            console.log(`[AI Assistant] Success with ${api.name}`);
+                            break;
+                        } else {
+                            throw new Error('Empty response');
+                        }
+
+                    } catch (error) {
+                        console.log(`[AI Assistant] ${api.name} failed:`, error.message);
+                        updateApiStatus(api.name, false);
+                        continue;
+                    }
+                }
+
+                // Hide typing indicator
+                hideTyping();
+
+                if (response) {
+                    // Clean and add AI response to chat - HAPUS SEMUA SIMBOL
+                    const cleanResponse = cleanResponseFormat(response);
+                    addMessage(cleanResponse);
+                    
+                    // Save to conversation history
+                    conversationHistory.push({
+                        question: message,
+                        answer: cleanResponse,
+                        timestamp: new Date().toISOString(),
+                        api: usedApi
+                    });
+
+                    // Update status
+                    updateApiStatus(usedApi, true);
+
+                } else {
+                    // All APIs failed
+                    addMessage('Maaf, semua API sedang tidak tersedia. Silakan coba lagi nanti.');
+                    updateApiStatus('All APIs Failed', false);
+                }
+
+            } catch (error) {
+                console.error('[AI Assistant] Error:', error);
+                hideTyping();
+                addMessage('Terjadi kesalahan sistem. Silakan refresh halaman dan coba lagi.');
+                updateApiStatus('System Error', false);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('[AI Assistant] System initialized with FII AI');
+        });
+    </script>
+</body>
+</html>
